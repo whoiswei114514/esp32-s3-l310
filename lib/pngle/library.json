@@ -1,0 +1,8 @@
+{
+  "name": "L310Pngle",
+  "version": "1.1.0",
+  "license": "MIT",
+  "build": {
+    "srcFilter": ["+<pngle.c>", "+<miniz.c>"]
+  }
+}

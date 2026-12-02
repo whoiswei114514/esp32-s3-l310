@@ -1,0 +1,14 @@
+.pio/
+.vscode/
+__pycache__/
+*.pyc
+test/*.exe
+test/renderer/build/
+test_assets/photo-test.png
+test_assets/manifest.json
+web/photo-test.png
+include/photo_asset.h
+outputs/
+work/
+data/*.prn
+data/*.prnz

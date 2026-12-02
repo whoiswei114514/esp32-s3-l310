@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>EPSON L310</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/icons.js"></script>
+  <script defer src="/app.js"></script>
+  <script type="module" src="/print.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span data-icon="printer" aria-hidden="true"></span><strong id="device-brand">EPSON L310</strong><span class="muted small">ESP32-S3</span></div>
+    <div class="header-status"><span class="dot" id="link-dot"></span><span id="link-label">连接中</span><button class="icon-button" id="refresh" title="刷新状态" aria-label="刷新状态"><span data-icon="refresh-cw"></span></button></div>
+  </header>
+  <div id="connection-alert" class="alert connection-alert" hidden>设备连接中断</div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="device-status"><span class="dot" id="printer-dot"></span><strong id="printer-label">等待打印机</strong></div>
+      <dl class="side-info">
+        <dt>热点</dt><dd id="ap-name">--</dd>
+        <dt>IP 地址</dt><dd id="ap-ip" class="mono">192.168.4.1</dd>
+        <dt>打印端口</dt><dd id="raw-port" class="mono">9100</dd>
+        <dt>Web 端口</dt><dd id="web-port" class="mono">18080</dd>
+        <dt>连接设备</dt><dd id="station-count">--</dd>
+        <dt data-station hidden>内网 Wi-Fi</dt><dd id="lan-name" data-station hidden>--</dd>
+        <dt data-station hidden>内网 IP</dt><dd id="lan-ip" class="mono" data-station hidden>--</dd>
+      </dl>
+      <nav aria-label="主导航" class="tabs" role="tablist">
+        <button class="tab" data-view="probe" role="tab" aria-selected="false" hidden><span data-icon="printer"></span>USB 探针</button>
+        <button class="tab selected" data-view="jobs" role="tab" aria-selected="true"><span data-icon="layers"></span>打印任务</button>
+        <button class="tab" data-view="photo" role="tab" aria-selected="false" hidden><span data-icon="printer"></span>图片测试</button>
+        <button class="tab" data-view="network" role="tab" aria-selected="false"><span data-icon="wifi"></span>网络设置</button>
+        <button class="tab" data-view="maintenance" role="tab" aria-selected="false"><span data-icon="clock"></span>四色维护</button>
+        <button class="tab" data-view="logs" role="tab" aria-selected="false"><span data-icon="terminal"></span>运行日志</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="small muted">UART · COM8 · 115200</span><span class="small muted" id="uptime">--</span></div>
+    </aside>
+    <main>
+      <section id="view-probe" class="view" role="tabpanel" hidden>
+        <div class="section-heading"><h1>USB 探针</h1><button id="export-probe" class="button secondary" title="导出探针报告"><span data-icon="save"></span>导出报告</button></div>
+        <div class="status-strip">
+          <div><span class="muted small">USB 设备</span><strong id="probe-connected">等待设备</strong></div>
+          <div><span class="muted small">Flash 存储</span><strong id="probe-storage">--</strong></div>
+          <div><span class="muted small">记录序号</span><strong id="probe-sequence">--</strong></div>
+          <div><span class="muted small">打印输出</span><strong>已关闭</strong></div>
+        </div>
+        <dl class="diagnostic-grid" id="probe-device"></dl>
+        <p class="job-result" id="probe-error"></p>
+        <section class="history-section">
+          <div class="section-heading compact"><h2>USB 接口</h2></div>
+          <div class="table-scroll"><table><thead><tr><th>接口</th><th>Alt</th><th>Class</th><th>Subclass</th><th>协议</th><th>端点数</th></tr></thead><tbody id="probe-interfaces"></tbody></table></div>
+        </section>
+        <section class="history-section">
+          <div class="section-heading compact"><h2>USB 端点</h2></div>
+          <div class="table-scroll"><table><thead><tr><th>接口 / Alt</th><th>地址</th><th>方向</th><th>类型</th><th>最大包长</th></tr></thead><tbody id="probe-endpoints"></tbody></table></div>
+        </section>
+        <details class="diagnostics" open><summary>IEEE 1284 Device ID</summary><pre id="probe-device-id">--</pre></details>
+        <details class="diagnostics"><summary>原始描述符</summary><pre id="probe-raw-descriptors">--</pre></details>
+      </section>
+      <section id="view-photo" class="view" role="tabpanel" hidden>
+        <div class="section-heading"><h1>图片测试</h1><span class="badge" id="photo-badge">等待数据</span></div>
+        <div class="status-strip">
+          <div><span class="muted small">纸张</span><strong>A4</strong></div>
+          <div><span class="muted small">色彩</span><strong>全彩色</strong></div>
+          <div><span class="muted small">输出精度</span><strong id="photo-dpi">360 × 360 DPI</strong></div>
+          <div><span class="muted small">自动打印</span><strong id="photo-latch">一次</strong></div>
+        </div>
+        <div class="photo-summary">
+          <figure class="photo-preview"><a href="/photo-test.png" target="_blank" rel="noopener"><img id="photo-preview" width="320" height="468" alt="待打印的测试图片"></a><figcaption id="photo-name">--</figcaption></figure>
+          <dl class="diagnostic-grid photo-details" id="photo-details"></dl>
+        </div>
+        <div class="buffer-heading"><span class="small muted" id="photo-progress-label">USB 转发</span><span class="small mono" id="photo-progress-text">0 B</span></div>
+        <progress id="photo-progress" max="100" value="0" aria-label="图片数据进度"></progress>
+        <p class="job-result" id="photo-message"></p>
+        <div class="photo-actions">
+          <button class="button secondary" id="photo-check" title="校验存储中的图片数据，不发送打印数据"><span data-icon="refresh-cw"></span>校验数据</button>
+          <button class="button secondary" id="photo-rearm" title="重新允许自动打印一张 A4 测试页"><span data-icon="printer"></span>重新测试</button>
+          <button class="button" id="photo-pass" title="确认实际纸面打印通过"><span data-icon="save"></span>纸面通过</button>
+          <button class="button danger" id="photo-fail" title="记录实际纸面打印失败"><span data-icon="square"></span>纸面失败</button>
+        </div>
+        <section class="template-section">
+          <div class="section-heading compact"><h2>图片数据</h2><span class="small mono" id="photo-stored-size">--</span></div>
+          <div class="upload-row"><label class="file-input" for="photo-file"><span class="small muted">360 DPI · .prnz</span><input id="photo-file" type="file" accept=".prnz,application/octet-stream"></label><button id="photo-upload" class="button secondary" disabled title="安装校验过的测试图片数据"><span data-icon="upload"></span>安装数据</button></div>
+          <progress id="photo-upload-progress" max="100" value="0" hidden aria-label="图片数据安装进度"></progress>
+          <div class="checksum"><span class="small muted">图片 SHA-256</span><code id="photo-sha">--</code></div>
+        </section>
+      </section>
+      <section id="view-jobs" class="view" role="tabpanel">
+        <div class="section-heading"><h1>打印任务</h1><span class="badge" id="job-badge">空闲</span></div>
+        <section id="quiet-hours-panel" class="quiet-hours-panel" hidden>
+          <div class="section-heading compact"><h2>夜间打印</h2><span class="badge" id="quiet-badge">等待校时</span></div>
+          <dl class="diagnostic-grid" id="quiet-info"></dl>
+          <div id="held-actions" class="photo-actions" hidden>
+            <button id="confirm-held" class="button" title="二次确认当前任务立即打印"><span data-icon="play"></span>立即放行</button>
+            <button id="cancel-held" class="button danger" title="取消等待中的任务"><span data-icon="square"></span>取消任务</button>
+          </div>
+        </section>
+        <section id="image-print" class="image-print" hidden>
+          <div class="section-heading compact"><h2>打印文件</h2><span id="print-mode" class="small muted">A4 · 360 DPI</span></div>
+          <div class="image-print-layout">
+            <figure class="print-preview"><img id="print-preview" alt="A4 图片预览" hidden><div id="print-preview-empty" class="muted small">未选择图片</div></figure>
+            <div class="print-fields">
+              <label class="file-input" for="print-file"><input id="print-file" type="file" accept="image/png,image/jpeg,.prn,.PRN"></label>
+              <label for="print-colour">色彩</label><select id="print-colour"><option value="color">彩色</option><option value="gray">黑白</option></select>
+              <label for="print-copies">份数</label><input id="print-copies" type="number" min="1" max="9" step="1" value="1">
+              <div class="print-actions"><button class="button" id="print-image" disabled title="打印选中的图片"><span data-icon="printer"></span>打印</button></div>
+              <p class="job-result" id="print-message"></p>
+              <progress id="print-upload-progress" max="100" value="0" hidden aria-label="打印数据上传进度"></progress>
+            </div>
+          </div>
+        </section>
+        <div id="recovery-alert" class="alert warning" hidden><span id="recovery-text">转发已暂停</span><button id="resume" class="button secondary" title="确认打印机已处理，允许接收新任务"><span data-icon="play"></span>允许新任务</button></div>
+        <div class="status-strip">
+          <div><span class="muted small">USB 连接</span><strong id="usb-state">--</strong></div>
+          <div><span class="muted small">纸张</span><strong id="paper-state">未知</strong></div>
+          <div><span class="muted small">打印机错误</span><strong id="error-state">未知</strong></div>
+          <div><span class="muted small">累计任务</span><strong id="total-jobs">0</strong></div>
+        </div>
+        <section class="current-job">
+          <div class="section-heading compact"><h2 id="current-title">暂无活动任务</h2><button id="cancel" class="button danger" disabled title="停止尚未发出的数据"><span data-icon="square"></span>停止转发</button></div>
+          <dl class="job-details">
+            <div><dt>来源</dt><dd id="job-peer">--</dd></div>
+            <div><dt>已接收</dt><dd id="job-received">0 B</dd></div>
+            <div><dt>USB 已确认</dt><dd id="job-forwarded">0 B</dd></div>
+            <div><dt>等待转发</dt><dd id="job-queued">0 B</dd></div>
+          </dl>
+          <div class="buffer-heading"><span class="small muted">缓冲区</span><span class="small mono" id="buffer-label">--</span></div>
+          <progress id="buffer-progress" max="100" value="0" aria-label="缓冲区占用"></progress>
+          <p class="job-result" id="job-result"></p>
+        </section>
+        <section class="history-section">
+          <div class="section-heading compact"><h2>最近任务</h2><span class="small muted">本次运行</span></div>
+          <div class="table-scroll"><table><thead><tr><th>任务</th><th>来源</th><th>接收字节</th><th>USB 确认</th><th>状态</th></tr></thead><tbody id="history"></tbody></table></div>
+          <div class="empty" id="history-empty">暂无任务记录</div>
+        </section>
+        <details class="diagnostics"><summary>USB 诊断</summary><dl id="usb-diagnostics" class="diagnostic-grid"></dl><pre id="device-id">--</pre></details>
+      </section>
+      <section id="view-network" class="view" role="tabpanel" hidden>
+        <div class="section-heading"><h1>网络设置</h1><span class="badge">WPA2-PSK</span></div>
+        <section id="station-settings" class="station-section" hidden>
+          <div class="section-heading compact"><h2>内网 Wi-Fi</h2><span class="badge" id="wifi-badge">未启用</span></div>
+          <form id="wifi-form" class="settings-form">
+            <label for="wifi-enabled">启用内网</label><label class="toggle"><input id="wifi-enabled" type="checkbox"><span aria-hidden="true"></span></label>
+            <label for="wifi-choice">附近网络</label><div class="scan-row"><select id="wifi-choice"><option value="">--</option></select><button class="icon-button" id="wifi-scan" type="button" title="扫描附近 Wi-Fi" aria-label="扫描附近 Wi-Fi"><span data-icon="refresh-cw"></span></button></div>
+            <label for="wifi-ssid">网络名称</label><input id="wifi-ssid" maxlength="32" autocomplete="off">
+            <label for="wifi-password">密码</label><input id="wifi-password" type="password" maxlength="64" autocomplete="new-password" title="留空保留已保存的密码">
+            <label for="wifi-open">无密码网络</label><label class="toggle"><input id="wifi-open" type="checkbox"><span aria-hidden="true"></span></label>
+            <label for="wifi-show-password">显示密码</label><label class="toggle"><input id="wifi-show-password" type="checkbox"><span aria-hidden="true"></span></label>
+            <label>内网 IP</label><div class="field-value mono" id="wifi-ip">--</div>
+            <label>打印地址</label><div class="field-value mono" id="wifi-print-address">--</div>
+            <div class="form-actions"><button class="button" type="submit" id="save-wifi" title="保存内网 Wi-Fi 配置"><span data-icon="save"></span>保存配网</button></div>
+          </form>
+          <p class="job-result" id="wifi-message"></p>
+        </section>
+        <div class="section-heading compact"><h2>直连热点</h2></div>
+        <form id="network-form" class="settings-form">
+          <label for="ssid">热点名称</label><input id="ssid" name="ssid" maxlength="32" required autocomplete="off">
+          <label for="channel">信道</label><select id="channel" name="channel"></select>
+          <label for="ap-password">新密码</label><input id="ap-password" name="password" type="password" minlength="8" maxlength="63" autocomplete="new-password" title="8-63 个 ASCII 字符；留空保留当前密码">
+          <label for="show-password">显示密码</label><label class="toggle"><input id="show-password" type="checkbox"><span aria-hidden="true"></span></label>
+          <label>认证</label><div class="field-value">WPA2-PSK</div>
+          <label>IP 地址</label><div class="field-value mono" id="network-ap-ip">192.168.4.1</div>
+          <label>打印端口</label><div class="field-value mono" id="network-raw-port">9100 / TCP</div>
+          <label>Web 端口</label><div class="field-value mono">18080 / TCP</div>
+          <div class="form-actions"><button class="button" type="submit" id="save-network" title="保存热点名称和信道"><span data-icon="save"></span>保存设置</button></div>
+        </form>
+        <section class="system-section"><div class="section-heading compact"><h2>设备</h2><button class="button secondary" id="reboot" title="重启 ESP32-S3"><span data-icon="power"></span>重启</button></div><dl class="diagnostic-grid" id="system-info"></dl></section>
+        <section id="firmware-settings" class="system-section" hidden>
+          <div class="section-heading compact"><h2>固件升级</h2><span class="badge" id="firmware-badge">OTA</span></div>
+          <dl class="diagnostic-grid" id="firmware-info"></dl>
+          <form id="firmware-form" class="settings-form">
+            <label for="firmware-file">应用固件</label><div class="file-input"><input id="firmware-file" type="file" accept=".bin,application/octet-stream"></div>
+            <label for="firmware-password">热点密码</label><input id="firmware-password" type="password" minlength="8" maxlength="63" autocomplete="current-password" required>
+            <div class="form-actions"><button class="button" type="submit" id="upgrade-firmware" disabled title="校验并升级应用固件"><span data-icon="upload"></span>升级固件</button></div>
+          </form>
+          <progress id="firmware-progress" max="100" value="0" hidden aria-label="固件上传进度"></progress>
+          <p class="job-result" id="firmware-message"></p>
+        </section>
+      </section>
+      <section id="view-maintenance" class="view" role="tabpanel" hidden>
+        <div class="section-heading"><h1>四色维护</h1><span class="badge" id="maintenance-badge">等待模板</span></div>
+        <div class="maintenance-summary">
+          <figure class="pattern"><img src="/pattern.png" width="96" height="96" alt="2×2 CMYK 色块，整体 1×1 厘米"><figcaption>1 × 1 cm<span>每格 0.5 × 0.5 cm</span></figcaption></figure>
+          <dl class="maintenance-times">
+            <div><dt>连续闲置</dt><dd id="idle-time">--</dd></div>
+            <div><dt>距下次维护</dt><dd id="next-maintenance">--</dd></div>
+            <div><dt>状态</dt><dd id="maintenance-message">未安装维护模板</dd></div>
+          </dl>
+        </div>
+        <form id="maintenance-form" class="settings-form">
+          <label for="maintenance-enabled">自动维护</label><label class="toggle"><input id="maintenance-enabled" type="checkbox" checked><span aria-hidden="true"></span></label>
+          <label for="idle-hours">闲置间隔</label><div class="input-unit"><input id="idle-hours" type="number" min="1" max="8760" step="1" value="72" required><span>小时</span></div>
+          <div class="form-actions"><button class="button" id="save-maintenance" type="submit" title="保存自动维护间隔"><span data-icon="save"></span>保存设置</button><button class="button secondary" type="button" id="print-maintenance" disabled title="立即打印一张四色维护页"><span data-icon="printer"></span>立即打印</button></div>
+        </form>
+        <section class="template-section">
+          <div class="section-heading compact"><h2>L310 打印模板</h2><span class="small mono" id="template-size">--</span></div>
+          <div class="upload-row"><label class="file-input" for="template-file"><span class="small muted">RAW .prn</span><input id="template-file" type="file" accept=".prn,.PRN,application/octet-stream"></label><button id="upload-template" class="button secondary" disabled title="上传原厂驱动生成的维护打印数据"><span data-icon="upload"></span>上传模板</button></div>
+          <progress id="upload-progress" max="100" value="0" hidden aria-label="模板上传进度"></progress>
+          <div class="checksum"><span class="small muted">SHA-256</span><code id="template-sha">--</code></div>
+        </section>
+      </section>
+      <section id="view-logs" class="view" role="tabpanel" hidden>
+        <div class="section-heading"><h1>运行日志</h1><button id="export-logs" class="button secondary" disabled title="下载持久日志"><span data-icon="save"></span>导出日志</button></div>
+        <div id="log-settings-panel" hidden>
+          <div class="status-strip">
+            <div><span class="muted small">存储容量</span><strong id="log-capacity">1 MiB</strong></div>
+            <div><span class="muted small">已使用</span><strong id="log-used">--</strong></div>
+            <div><span class="muted small">等待保存</span><strong id="log-pending">--</strong></div>
+            <div><span class="muted small">丢弃条数</span><strong id="log-dropped">--</strong></div>
+          </div>
+          <form id="log-form" class="settings-form">
+            <label for="log-enabled">持久记录</label><label class="toggle"><input id="log-enabled" type="checkbox" checked><span aria-hidden="true"></span></label>
+            <label for="log-level">详细程度</label><select id="log-level"><option value="0">错误</option><option value="1">警告</option><option value="2" selected>标准</option><option value="3">详细</option><option value="4">跟踪</option></select>
+            <label>状态</label><div id="log-state" class="field-value">--</div>
+            <div class="form-actions"><button id="save-logs" class="button" type="submit" title="保存日志设置"><span data-icon="save"></span>保存设置</button></div>
+          </form>
+          <p id="log-message" class="job-result"></p>
+        </div>
+        <div class="section-heading compact"><h2>实时事件</h2><span class="small muted">最近 20 条</span></div>
+        <div class="table-scroll"><table class="log-table"><thead><tr><th>运行时间</th><th>级别</th><th>事件</th></tr></thead><tbody id="logs"></tbody></table></div>
+        <section id="debug-panel" class="system-section" hidden>
+          <div class="section-heading compact"><h2>调试 API</h2><span class="small mono">/api/debug</span></div>
+          <form id="debug-form" class="settings-form">
+            <label for="debug-command">操作</label><select id="debug-command"><option value="snapshot">状态快照</option><option value="time-preview">时段预演</option><option value="time-sync">联网校时</option></select>
+            <label for="debug-hour">时</label><input id="debug-hour" type="number" min="0" max="23" step="1" value="1">
+            <label for="debug-minute">分</label><input id="debug-minute" type="number" min="0" max="59" step="1" value="0">
+            <div class="form-actions"><button id="run-debug" class="button secondary" type="submit" title="执行选中的调试请求"><span data-icon="terminal"></span>执行</button></div>
+          </form>
+          <pre id="debug-result" class="debug-result"></pre>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

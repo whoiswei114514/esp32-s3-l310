@@ -1,0 +1,10 @@
+{
+  "name": "L310Gutenprint",
+  "version": "5.3.4",
+  "license": "GPL-2.0-or-later",
+  "build": {
+    "flags": ["-DHAVE_CONFIG_H=1"],
+    "includeDir": "include",
+    "srcDir": "src"
+  }
+}

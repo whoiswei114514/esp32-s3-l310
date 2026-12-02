@@ -1,0 +1,9 @@
+{
+  "name": "L310Ipp",
+  "version": "0.1.0",
+  "license": "MIT",
+  "build": {
+    "includeDir": "include",
+    "srcDir": "src"
+  }
+}

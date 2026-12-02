@@ -1,0 +1,82 @@
+{
+  "gutenprintVersion": "5.3.4",
+  "driver": "escp2-l310",
+  "model": 129,
+  "profiles": [
+    {
+      "path": "dither/matrix-1x1.xml",
+      "bytes": 385562,
+      "sha256": "338ea25b25a8e1c51180040bf3430447c5820dfb2b753d679b6896914939d3d1"
+    },
+    {
+      "path": "dither/matrix-2x1.xml",
+      "bytes": 383486,
+      "sha256": "13331ca38f02f1e8ee55b45e1213b09ccb37b1dc74cdafe18d7bee0a096be4a9"
+    },
+    {
+      "path": "dither/matrix-4x1.xml",
+      "bytes": 389235,
+      "sha256": "36454ce6d2faaee057b5d0bf23e28a41cc872775a4c1db2c7e6e762ae605d865"
+    },
+    {
+      "path": "escp2/inks/c82.xml",
+      "bytes": 7987,
+      "sha256": "382fe6a43eee6a3eab136185008f4614c64a8083a429350fa812b6a83cd2cba0"
+    },
+    {
+      "path": "escp2/inputslots/default.xml",
+      "bytes": 1027,
+      "sha256": "fcef6f3b42057d5d420dbf3dbd2f1f2bd70a3229b4fd3c78ed880d6e6b791e8a"
+    },
+    {
+      "path": "escp2/media/c82.xml",
+      "bytes": 59647,
+      "sha256": "b1657cd8b3a40154048a3a6562ae79c92e370fc23c78d62a9460e3f8cc7eac23"
+    },
+    {
+      "path": "escp2/model/model_129.xml",
+      "bytes": 1884,
+      "sha256": "3df7edaf0f6d3559cb9be3d24ec44acff81bf9eda12e778e14aed327c9a05f53"
+    },
+    {
+      "path": "escp2/model/base/baseline_360.xml",
+      "bytes": 1079,
+      "sha256": "0e0b33b6a8fcbd75844fb18822f89097a11d8144f26063b154a7a4696b659bc0"
+    },
+    {
+      "path": "escp2/model/base/c8x_base.xml",
+      "bytes": 2956,
+      "sha256": "798437e091493e31e9d006f6903313c358e6f94c40118aa56592f41c7f90c333"
+    },
+    {
+      "path": "escp2/model/base/c8x.xml",
+      "bytes": 1142,
+      "sha256": "ad8b22f782448f56bf1c2f61ce0548a9a6d601b82ce59411ec61302e07bb37e9"
+    },
+    {
+      "path": "escp2/qualitypresets/standard.xml",
+      "bytes": 3005,
+      "sha256": "a89509b540e04d642740e846e7c35b277a03dc2b7036fc2c06bc4f1581972e36"
+    },
+    {
+      "path": "escp2/resolutions/c8x.xml",
+      "bytes": 6359,
+      "sha256": "eb731adab61c695e2d6593b8aac850f6fb492d1c7d9515710cecd790000ba4d5"
+    },
+    {
+      "path": "papers/labels.xml",
+      "bytes": 10594,
+      "sha256": "b1cdeaf49ff66c9c57283a9a42a68031cb67e0c998eba22655628ab02f895b9a"
+    },
+    {
+      "path": "papers/standard.xml",
+      "bytes": 47067,
+      "sha256": "273f45a0e98d64d8cd9a261a46e8590da0d0a19e8b9cf99dbe6a416420a17922"
+    },
+    {
+      "path": "printers/escp2.xml",
+      "bytes": 2789,
+      "sha256": "268e3ef9a54c12a52e6db3c07db88c31d814897edbbdf25bbbbef1e3416f5ac5"
+    }
+  ]
+}
